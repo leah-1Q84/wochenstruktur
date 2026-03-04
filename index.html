@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Wochenstruktur">
+<meta name="theme-color" content="#FAFAF8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Wochenstruktur</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#FAFAF8;color:#2D2A3E;min-height:100vh;min-height:100dvh}
+button{font-family:inherit;border:none;cursor:pointer}
+textarea{font-family:inherit}
+.app{max-width:640px;margin:0 auto;padding:24px 16px 120px}
+
+/* Week nav */
+.wnav{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:12px;padding:10px 8px;border:1px solid #EFEDE8;margin:20px 0 16px}
+.wnav button{background:none;font-size:22px;color:#8A8698;padding:4px 12px;border-radius:8px}
+.wnav .c{text-align:center}
+.wnav .kw{font-size:15px;font-weight:700}
+.wnav .dt{font-size:12px;color:#8A8698}
+.now-badge{font-size:10px;color:#6B9E8A;background:#EBF5F0;padding:2px 6px;border-radius:4px;margin-left:6px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:20px;background:#EFEDE8;border-radius:10px;padding:3px}
+.tabs button{flex:1;padding:8px 0;border-radius:8px;font-size:13px;font-weight:600;background:transparent;color:#8A8698}
+.tabs button.on{background:#fff;color:#2D2A3E;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* Cards */
+.card{background:#fff;border-radius:14px;border:1px solid #EFEDE8;margin-bottom:10px;overflow:hidden}
+.card.open{box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;cursor:pointer}
+.card.open .ch{padding:16px 18px 8px}
+.dicon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;position:relative}
+.dlbl{font-size:15px;font-weight:600}
+.dsub{font-size:12px;color:#8A8698}
+.mbadge{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px}
+.chev{font-size:16px;color:#C4C0D0;display:inline-block;transition:transform .2s;margin-left:8px}
+.card.open .chev{transform:rotate(180deg)}
+.pbadge{position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;border-radius:50%;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+
+/* Body */
+.cbody{padding:8px 18px 20px}
+.blk{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:8px;margin-bottom:6px;border-left:3px solid}
+.blk.done{opacity:.55}
+.blk-t{font-size:11px;opacity:.7;min-width:72px;font-weight:500}
+.blk-x{font-size:13px;font-weight:500}
+.blk.done .blk-x{text-decoration:line-through}
+
+/* Checkbox */
+.cb{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0}
+.cb.off{border:2px solid #D5D2DC;background:#fff}
+.cb.on{border:none}
+
+/* Progress */
+.pbar{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:0 4px}
+.pbar .track{flex:1;height:4px;border-radius:2px;background:#EFEDE8;overflow:hidden}
+.pbar .fill{height:100%;border-radius:2px;transition:width .3s}
+.pbar span{font-size:11px;color:#8A8698;font-weight:600}
+
+/* Mood words */
+.mwords{display:flex;gap:4px;margin-bottom:16px}
+.mwords button{flex:1;padding:10px 2px;border-radius:10px;font-size:11px;font-weight:500;background:#F5F3EE;color:#A09CAE;border:2px solid transparent;white-space:nowrap}
+.mwords button.on{font-weight:700;border-width:2px;border-style:solid}
+
+/* Bar scale */
+.bscale{display:flex;gap:3px;height:28px;cursor:pointer;margin-top:6px}
+.bscale div{flex:1;transition:all .2s}
+.bscale div:first-child{border-radius:6px 0 0 6px}
+.bscale div:last-child{border-radius:0 6px 6px 0}
+
+/* Category card */
+.catcard{background:#FAFAF8;border-radius:10px;padding:12px 14px;border:1px solid #EFEDE8;margin-bottom:12px}
+.cathead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cathead span{font-size:13px;font-weight:600}
+.catwrd{font-size:11px;font-weight:600}
+
+/* Textarea */
+.ntxt{width:100%;padding:8px 10px;border:1px solid #EFEDE8;border-radius:6px;font-size:12px;resize:none;height:48px;background:#fff;color:#2D2A3E;outline:none}
+.ntxt.lg{height:64px;border-radius:8px;background:#FAFAF8;padding:10px 12px;margin-bottom:18px}
+
+/* Overview */
+.avgcard{background:#fff;border-radius:14px;border:1px solid #EFEDE8;padding:20px 22px;margin-bottom:16px}
+.avgmain{text-align:center;margin-bottom:16px}
+.avgnum{font-size:20px;font-weight:700;background:#F5F3EE;padding:6px 16px;border-radius:8px;display:inline-block}
+.catavgs{display:flex;gap:12px;justify-content:center}
+.catavg{flex:1;text-align:center;padding:12px 8px;background:#FAFAF8;border-radius:10px}
+.catavg .lbl{font-size:11px;color:#8A8698;margin-bottom:6px}
+.catavg .num{font-size:18px;font-weight:700;margin-bottom:4px}
+.minibar{display:flex;gap:2px;justify-content:center}
+.minibar div{width:16px;height:5px;border-radius:3px}
+
+/* Overview day */
+.oday{background:#fff;border-radius:12px;padding:14px 18px;border:1px solid #EFEDE8;margin-bottom:8px}
+.oday-h{display:flex;align-items:center;gap:14px}
+.oday-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.oday-note{font-size:12px;color:#6B6880;line-height:1.5;margin-top:4px;font-style:italic}
+.oday-cats{display:flex;flex-direction:column;gap:8px;margin-left:50px;margin-top:10px}
+.oday-cat{display:flex;align-items:center;gap:8px}
+.oday-cat .lbl{font-size:12px;font-weight:600;min-width:90px}
+.oday-cat .wrd{font-size:11px;font-weight:500}
+.oday-cat-note{font-size:12px;color:#8A8698;line-height:1.5;margin-left:98px;margin-top:2px}
+.minibar-sm{display:flex;gap:2px;height:6px}
+.minibar-sm div{width:8px;border-radius:3px}
+
+/* Year */
+.yr-title{font-size:18px;font-weight:700;margin-bottom:16px}
+.yr-month{margin-bottom:16px}
+.yr-month .mlbl{font-size:13px;font-weight:600;color:#8A8698;margin-bottom:8px}
+.yr-weeks{display:flex;flex-wrap:wrap;gap:4px}
+.yr-wk{width:40px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;padding:0}
+.yr-wk.cur{border:2px solid #2D2A3E;font-weight:700}
+.yr-legend{padding:14px 18px;background:#fff;border-radius:12px;border:1px solid #EFEDE8;margin-top:16px}
+.yr-legend .t{font-size:12px;font-weight:600;color:#8A8698;margin-bottom:8px}
+.yr-legend .items{display:flex;flex-wrap:wrap;gap:10px}
+.yr-legend .item{display:flex;align-items:center;gap:5px}
+.yr-legend .dot{width:14px;height:14px;border-radius:4px}
+.yr-legend .item span{font-size:11px;color:#8A8698}
+
+/* Rules footer */
+.rules{margin-top:28px;padding:16px 18px;background:#F5F3EE;border-radius:12px;font-size:12px;color:#8A8698;line-height:1.7}
+.rules strong{color:#5B4A7A}
+
+/* Float button */
+.fab{position:fixed;bottom:24px;right:24px;background:#7C6FA0;color:#fff;border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;box-shadow:0 4px 16px rgba(124,111,160,.3);z-index:10}
+
+/* Leit */
+.leit{font-size:12px;color:#8A8698;font-style:italic;margin-bottom:16px;padding:0 4px}
+.sep{border-top:1px solid #EFEDE8;padding-top:16px}
+.sec-title{font-size:13px;font-weight:600;margin-bottom:10px}
+
+/* Progress mini */
+.pmini{display:flex;align-items:center;gap:6px;margin-top:4px}
+.pmini .tk{width:60px;height:3px;border-radius:2px;background:#EFEDE8;overflow:hidden}
+.pmini .fl{height:100%;border-radius:2px}
+.pmini span{font-size:10px;color:#8A8698}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+// ── DATA ──
+const DAYS=[
+{key:"mo",label:"Montag",subtitle:"Bürotag & Wochenstart",color:"#7C6FA0"},
+{key:"di",label:"Dienstag",subtitle:"Fokustag + Chor",color:"#8B7FB5"},
+{key:"mi",label:"Mittwoch",subtitle:"Langer Arbeitstag",color:"#6B9E8A"},
+{key:"do",label:"Donnerstag",subtitle:"Familie & Sport",color:"#E8A87C"},
+{key:"fr",label:"Freitag",subtitle:"Sauna & Arbeit",color:"#D4A5C9"},
+{key:"we",label:"Wochenende",subtitle:"Dreizeit",color:"#A8C5DA"}
+];
+const MW=["schwer","zäh","okay","gut","richtig gut"];
+const CATS=[
+{key:"kinder",label:"Kinder",color:"#E8A87C",ph:"Wie war die Beziehung zu den Kindern heute?"},
+{key:"partner",label:"Partnerschaft",color:"#7C6FA0",ph:"Wie ging es dir in der Partnerschaft?"},
+{key:"ss",label:"saferspaces",color:"#6B9E8A",ph:"Was hast du geschafft? Welche Herausforderungen?"}
+];
+const SCH={
+mo:{blocks:[
+{id:"mo1",time:"~7:30",text:"10 Min. Yoga",type:"self"},
+{id:"mo2",time:"8:30–15:30",text:"Büro mit Gerrit",type:"work"},
+{id:"mo3",time:"Abend",text:"Victor da → gemeinsame Zeit",type:"family"}
+],hours:"~7 Std.",leit:"Yoga + Büro = klarer Rahmen"},
+di:{blocks:[
+{id:"di1",time:"8:30–15:00",text:"Deep Work (Homeoffice)",type:"work"},
+{id:"di0",time:"11:00",text:"saferspaces Meet",type:"work"},
+{id:"di2",time:"Ab 15:00",text:"Kinder / Haushalt / große Hunderunde",type:"family"},
+{id:"di4",time:"17:00–18:30",text:"Nouri Fußball",type:"family"},
+{id:"di3",time:"Abend",text:"Chor",type:"self"}
+],hours:"~6,5 Std.",leit:"Vormittags produktiv, nachmittags loslassen"},
+mi:{blocks:[
+{id:"mi0",time:"Morgens",text:"Große Hunderunde",type:"self"},
+{id:"mi1",time:"8:20–10:00",text:"Fokusblock",type:"work"},
+{id:"mi3",time:"10:00–12:00",text:"Pause inkl. Paddelkurs (10–11:30)",type:"self"},
+{id:"mi4",time:"12:00–18:00",text:"Fokusblock",type:"work"},
+{id:"mi2",time:"Abend",text:"Ruhiger Abend (Victor nicht da)",type:"family"}
+],hours:"~7,5 Std.",leit:"Dein produktivster Tag"},
+do:{blocks:[
+{id:"do1",time:"8:30–13:30",text:"Mails, Orga (nichts Großes)",type:"work"},
+{id:"do2",time:"14:00–16:30",text:"Zeit mit Nouri",type:"family"},
+{id:"do3",time:"Nachmittag",text:"Meridian + Jumping mit Mathilda",type:"self"},
+{id:"do5",time:"17:00–18:30",text:"Nouri Fußball",type:"family"},
+{id:"do4",time:"Abend",text:"Victor da → gemeinsamer Abend",type:"family"}
+],hours:"~5 Std.",leit:"Donnerstag ist heilig"},
+fr:{blocks:[
+{id:"fr1",time:"9:00",text:"Sauna (Rune)",type:"self"},
+{id:"fr2",time:"10:30–16:00",text:"Arbeit im Cobl / Atelier",type:"work"},
+{id:"fr3",time:"Woche B",text:"Lang arbeiten bis 18:00+",type:"work"}
+],hours:"~5,5 / 7,5 Std.",leit:"Freitag startet immer mit Sauna"},
+we:{blocks:[
+{id:"we1",time:"Victor-WE",text:"Familienzeit + Dreizeit einplanen",type:"family"},
+{id:"we2",time:"Freies WE",text:"Du + deine Kinder",type:"family"}
+],hours:"—",leit:"Dreizeit bewusst nutzen"}
+};
+const TCC={work:{bg:"#F0EBF8",bd:"#C4B5DC",tx:"#5B4A7A"},family:{bg:"#FFF3EB",bd:"#E8C9A8",tx:"#8B6540"},self:{bg:"#EBF5F0",bd:"#A8D4BC",tx:"#3D7A5A"}};
+const MONTHS=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+
+// ── STORAGE ──
+function load(){try{return JSON.parse(localStorage.getItem("ws-data"))||{}}catch(e){return{}}}
+function save(d){localStorage.setItem("ws-data",JSON.stringify(d))}
+
+// ── WEEK HELPERS ──
+function isoWeek(d){const t=new Date(d.getTime());t.setHours(0,0,0,0);t.setDate(t.getDate()+3-((t.getDay()+6)%7));const w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
+function weekKey(d){return d.getFullYear()+"-W"+String(isoWeek(d)).padStart(2,"0")}
+function monday(y,w){const j=new Date(y,0,4);const dow=j.getDay()||7;const m=new Date(j);m.setDate(j.getDate()-dow+1+(w-1)*7);return m}
+function fmtRange(y,w){const m=monday(y,w);const s=new Date(m);s.setDate(m.getDate()+6);const f=d=>d.getDate()+"."+(d.getMonth()+1)+".";return f(m)+" – "+f(s)}
+function nowKey(){return weekKey(new Date())}
+function allWeeks(){const ws=[];for(const y of[2025,2026]){const ld=new Date(y,11,28);const mx=isoWeek(ld);for(let w=1;w<=mx;w++){const m=monday(y,w);ws.push({year:y,week:w,key:y+"-W"+String(w).padStart(2,"0"),mon:m})}}return ws}
+
+// ── STATE ──
+let state={data:load(),cw:nowKey(),sel:null,view:"plan"};
+function pk(k){return state.cw}
+function wd(){return state.data[state.cw]||{}}
+function dd(d){return wd()[d]||{}}
+function upd(d,f,v){const w={...wd()};w[d]={...w[d]||{},[f]:v};state.data[state.cw]=w;save(state.data);render()}
+function togChk(dk,bid){const c=dd(dk).checks||{};upd(dk,"checks",{...c,[bid]:!c[bid]})}
+function prog(dk){const bl=SCH[dk].blocks;const ch=dd(dk).checks||{};return{done:bl.filter(b=>ch[b.id]).length,total:bl.length}}
+
+// ── RENDER ──
+function h(tag,attrs,children){
+  const el=document.createElement(tag);
+  if(attrs)Object.entries(attrs).forEach(([k,v])=>{
+    if(k==="onclick")el.addEventListener("click",v);
+    else if(k==="oninput")el.addEventListener("input",v);
+    else if(k==="className")el.className=v;
+    else if(k==="style"&&typeof v==="object")Object.assign(el.style,v);
+    else if(k==="innerHTML")el.innerHTML=v;
+    else el.setAttribute(k,v);
+  });
+  if(children){
+    if(typeof children==="string")el.textContent=children;
+    else if(Array.isArray(children))children.forEach(c=>{if(c)el.appendChild(typeof c==="string"?document.createTextNode(c):c)});
+    else el.appendChild(children);
+  }
+  return el;
+}
+
+function renderCheck(checked,color){
+  const b=h("button",{className:"cb "+(checked?"on":"off"),style:{background:checked?color:"#fff"}});
+  if(checked)b.innerHTML='<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7L6 10L11 4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return b;
+}
+
+function renderWordScale(val,color,onSet){
+  const d=h("div",{className:"mwords"});
+  MW.forEach((w,i)=>{
+    const v=i+1;const on=val===v;
+    const b=h("button",{onclick:()=>onSet(on?0:v),style:{color:on?color:undefined,borderColor:on?color:undefined,background:on?color+"12":undefined}},w);
+    if(on)b.classList.add("on");
+    d.appendChild(b);
+  });
+  return d;
+}
+
+function renderBarScale(val,color,label,onSet){
+  const wrap=h("div");
+  const head=h("div",{className:"cathead"});
+  head.appendChild(h("span",null,label));
+  if(val>0)head.appendChild(h("span",{className:"catwrd",style:{color}},MW[val-1]));
+  wrap.appendChild(head);
+  const bar=h("div",{className:"bscale"});
+  [1,2,3,4,5].forEach(v=>{
+    const seg=h("div",{onclick:()=>onSet(val===v?0:v),style:{background:v<=val?color:"#EFEDE8",opacity:v<=val?(0.4+(v/5)*0.6):0.5}});
+    bar.appendChild(seg);
+  });
+  wrap.appendChild(bar);
+  return wrap;
+}
+
+function renderMiniBar(val,color){
+  const d=h("div",{className:"minibar-sm"});
+  [1,2,3,4,5].forEach(v=>{
+    d.appendChild(h("div",{style:{background:v<=val?color:"#EFEDE8",opacity:v<=val?(0.5+(v/5)*0.5):0.4}}));
+  });
+  return d;
+}
+
+function weekMoodColor(wk){
+  const w=state.data[wk];if(!w)return null;
+  const ms=DAYS.map(d=>w[d.key]?.mood).filter(Boolean);
+  if(!ms.length)return null;
+  const a=ms.reduce((x,y)=>x+y,0)/ms.length;
+  if(a>=4.5)return"#6B9E8A";if(a>=3.5)return"#8BC5A7";if(a>=2.5)return"#E8D5A0";if(a>=1.5)return"#E8A87C";return"#D4807A";
+}
+
+function render(){
+  const app=document.getElementById("app");
+  app.innerHTML="";
+  const cwP=state.cw.split("-W");const cwY=+cwP[0],cwW=+cwP[1];
+  const isCur=state.cw===nowKey();
+
+  // Header
+  const hdr=h("div");
+  hdr.appendChild(h("h1",{style:{fontSize:"22px",fontWeight:700}},"Wochenstruktur"));
+  hdr.appendChild(h("p",{style:{fontSize:"13px",color:"#8A8698",marginTop:"4px"}},`~32,5 Stunden · Gerüst, kein Gefängnis`));
+  app.appendChild(hdr);
+
+  // Week nav
+  const nav=h("div",{className:"wnav"});
+  nav.appendChild(h("button",{onclick:()=>{const m=monday(cwY,cwW);m.setDate(m.getDate()-7);state.cw=weekKey(m);state.sel=null;render()},innerHTML:"‹"}));
+  const nc=h("div",{className:"c"});
+  const kwLine=h("div",{className:"kw"});
+  kwLine.textContent="KW "+cwW+" ";
+  if(isCur){const nb=h("span",{className:"now-badge"},"jetzt");kwLine.appendChild(nb)}
+  nc.appendChild(kwLine);
+  nc.appendChild(h("div",{className:"dt"},fmtRange(cwY,cwW)));
+  nav.appendChild(nc);
+  nav.appendChild(h("button",{onclick:()=>{const m=monday(cwY,cwW);m.setDate(m.getDate()+7);state.cw=weekKey(m);state.sel=null;render()},innerHTML:"›"}));
+  app.appendChild(nav);
+
+  // Tabs
+  const tabs=h("div",{className:"tabs"});
+  [["plan","Wochenplan"],["stimmung","Übersicht"],["jahr","Jahr"]].forEach(([k,l])=>{
+    const b=h("button",{onclick:()=>{state.view=k;render()}},l);
+    if(state.view===k)b.classList.add("on");
+    tabs.appendChild(b);
+  });
+  app.appendChild(tabs);
+
+  // Views
+  if(state.view==="plan")renderPlan(app);
+  else if(state.view==="stimmung")renderOverview(app);
+  else renderYear(app);
+
+  // Rules
+  const rules=h("div",{className:"rules"});
+  rules.innerHTML='<strong>Drei Regeln:</strong><br>1. Laptop zu = Laptop zu.<br>2. Morgens kein Handy vor der Hunderunde.<br>3. Donnerstag ist heilig.';
+  app.appendChild(rules);
+
+  // FAB
+  document.querySelectorAll(".fab").forEach(e=>e.remove());
+  if(!isCur){
+    const fab=h("button",{className:"fab",onclick:()=>{state.cw=nowKey();state.view="plan";state.sel=null;render()}},"↑ Aktuelle Woche");
+    document.body.appendChild(fab);
+  }
+}
+
+function renderPlan(app){
+  DAYS.forEach(day=>{
+    const open=state.sel===day.key;
+    const d=dd(day.key);
+    const sch=SCH[day.key];
+    const pr=prog(day.key);
+
+    const card=h("div",{className:"card"+(open?" open":"")});
+
+    // Header
+    const ch=h("div",{className:"ch",onclick:()=>{state.sel=open?null:day.key;render()}});
+    const left=h("div",{style:{display:"flex",alignItems:"center",gap:"12px"}});
+    const icon=h("div",{className:"dicon",style:{background:day.color+"18",color:day.color}},day.label.slice(0,2));
+    if(pr.done>0&&!open){
+      const pb=h("div",{className:"pbadge",style:{background:pr.done===pr.total?"#6B9E8A":day.color}},pr.done===pr.total?"✓":String(pr.done));
+      icon.appendChild(pb);
+    }
+    left.appendChild(icon);
+    const info=h("div");
+    info.appendChild(h("div",{className:"dlbl"},day.label));
+    info.appendChild(h("div",{className:"dsub"},day.subtitle+(sch.hours!=="—"?" · "+sch.hours:"")));
+    left.appendChild(info);
+    ch.appendChild(left);
+
+    const right=h("div",{style:{display:"flex",alignItems:"center"}});
+    if(d.mood>0){
+      right.appendChild(h("span",{className:"mbadge",style:{color:day.color,background:day.color+"12"}},MW[d.mood-1]));
+    }
+    right.appendChild(h("span",{className:"chev"},"▾"));
+    ch.appendChild(right);
+    card.appendChild(ch);
+
+    // Body
+    if(open){
+      const body=h("div",{className:"cbody"});
+
+      // Blocks
+      sch.blocks.forEach(b=>{
+        const tc=TCC[b.type];
+        const ck=(d.checks||{})[b.id]||false;
+        const blk=h("div",{className:"blk"+(ck?" done":""),style:{background:tc.bg,borderColor:tc.bd}});
+        const cb=renderCheck(ck,tc.bd);
+        cb.addEventListener("click",e=>{e.stopPropagation();togChk(day.key,b.id)});
+        blk.appendChild(cb);
+        blk.appendChild(h("span",{className:"blk-t",style:{color:tc.tx}},b.time));
+        blk.appendChild(h("span",{className:"blk-x",style:{color:tc.tx}},b.text));
+        body.appendChild(blk);
+      });
+
+      // Progress bar
+      const pbar=h("div",{className:"pbar"});
+      const track=h("div",{className:"track"});
+      track.appendChild(h("div",{className:"fill",style:{background:day.color,width:(pr.done/pr.total*100)+"%"}}));
+      pbar.appendChild(track);
+      pbar.appendChild(h("span",null,pr.done+"/"+pr.total));
+      body.appendChild(pbar);
+
+      body.appendChild(h("div",{className:"leit"},sch.leit));
+
+      // Reflection
+      const sep=h("div",{className:"sep"});
+      sep.appendChild(h("div",{className:"sec-title"},"Wie war dein Tag insgesamt?"));
+      sep.appendChild(renderWordScale(d.mood||0,day.color,v=>upd(day.key,"mood",v)));
+
+      // Day note
+      const nt=h("textarea",{className:"ntxt lg",placeholder:"Notizen zum Tag – was lief anders als geplant? Was willst du festhalten?",value:d.dayNote||"",oninput:e=>upd(day.key,"dayNote",e.target.value)});
+      nt.value=d.dayNote||"";
+      sep.appendChild(nt);
+
+      // Categories
+      CATS.forEach(cat=>{
+        const r=d[cat.key+"_r"]||0;
+        const n=d[cat.key+"_n"]||"";
+        const cc=h("div",{className:"catcard",style:{borderColor:r>0?cat.color+"30":"#EFEDE8"}});
+        cc.appendChild(renderBarScale(r,cat.color,cat.label,v=>upd(day.key,cat.key+"_r",v)));
+        const ta=h("textarea",{className:"ntxt",style:{marginTop:"10px"},placeholder:cat.ph,oninput:e=>upd(day.key,cat.key+"_n",e.target.value)});
+        ta.value=n;
+        cc.appendChild(ta);
+        sep.appendChild(cc);
+      });
+
+      body.appendChild(sep);
+      card.appendChild(body);
+    }
+    app.appendChild(card);
+  });
+}
+
+function renderOverview(app){
+  const moods=DAYS.map(d=>dd(d.key).mood).filter(Boolean);
+  const avg=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):null;
+  const catAvg=ck=>{const v=DAYS.map(d=>dd(d.key)[ck+"_r"]).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):null};
+
+  // Averages card
+  const ac=h("div",{className:"avgcard"});
+  const am=h("div",{className:"avgmain"});
+  am.appendChild(h("div",{style:{fontSize:"13px",color:"#8A8698",marginBottom:"4px"}},"KW "+state.cw.split("-W")[1]+" insgesamt"));
+  if(avg){
+    am.appendChild(h("span",{className:"avgnum"},MW[Math.round(parseFloat(avg))-1]+" ("+avg+")"));
+  }else{
+    am.appendChild(h("span",{style:{fontSize:"16px",color:"#C4C0D0"}},"—"));
+  }
+  ac.appendChild(am);
+
+  const cas=h("div",{className:"catavgs"});
+  CATS.forEach(cat=>{
+    const a=catAvg(cat.key);const an=a?parseFloat(a):0;
+    const cv=h("div",{className:"catavg"});
+    cv.appendChild(h("div",{className:"lbl"},cat.label));
+    if(a){
+      cv.appendChild(h("div",{className:"num",style:{color:cat.color}},a));
+      const mb=h("div",{className:"minibar"});
+      [1,2,3,4,5].forEach(v=>{mb.appendChild(h("div",{style:{background:v<=Math.round(an)?cat.color:"#EFEDE8",opacity:v<=Math.round(an)?(0.5+(v/5)*0.5):0.4}}))});
+      cv.appendChild(mb);
+    }else cv.appendChild(h("div",{style:{fontSize:"16px",color:"#C4C0D0"}},"—"));
+    cas.appendChild(cv);
+  });
+  ac.appendChild(cas);
+  app.appendChild(ac);
+
+  // Per-day
+  DAYS.forEach(day=>{
+    const d=dd(day.key);
+    const hasAny=d.mood||CATS.some(c=>d[c.key+"_r"]);
+    const pr=prog(day.key);
+
+    const od=h("div",{className:"oday"});
+    const oh=h("div",{className:"oday-h"});
+    oh.appendChild(h("div",{className:"oday-icon",style:{background:day.color+"18",color:day.color}},day.label.slice(0,2)));
+
+    const info=h("div",{style:{flex:1}});
+    const nameRow=h("div",{style:{display:"flex",alignItems:"center",gap:"8px"}});
+    nameRow.appendChild(h("span",{style:{fontSize:"14px",fontWeight:600}},day.label));
+    if(d.mood>0)nameRow.appendChild(h("span",{style:{fontSize:"11px",fontWeight:600,color:day.color,background:day.color+"12",padding:"2px 8px",borderRadius:"4px"}},MW[d.mood-1]));
+    info.appendChild(nameRow);
+    if(d.dayNote)info.appendChild(h("div",{className:"oday-note"},d.dayNote));
+    if(pr.done>0){
+      const pm=h("div",{className:"pmini"});
+      const tk=h("div",{className:"tk"});
+      tk.appendChild(h("div",{className:"fl",style:{background:day.color,width:(pr.done/pr.total*100)+"%"}}));
+      pm.appendChild(tk);
+      pm.appendChild(h("span",null,pr.done+"/"+pr.total));
+      info.appendChild(pm);
+    }
+    oh.appendChild(info);
+    if(!d.mood&&!hasAny)oh.appendChild(h("span",{style:{fontSize:"12px",color:"#C4C0D0"}},"—"));
+    od.appendChild(oh);
+
+    if(hasAny){
+      const cats=h("div",{className:"oday-cats"});
+      CATS.forEach(cat=>{
+        const r=d[cat.key+"_r"];const n=d[cat.key+"_n"];
+        if(!r&&!n)return;
+        const row=h("div",{className:"oday-cat"});
+        row.appendChild(h("span",{className:"lbl"},cat.label));
+        if(r)row.appendChild(renderMiniBar(r,cat.color));
+        if(r)row.appendChild(h("span",{className:"wrd",style:{color:cat.color}},MW[r-1]));
+        cats.appendChild(row);
+        if(n)cats.appendChild(h("div",{className:"oday-cat-note"},n));
+      });
+      od.appendChild(cats);
+    }
+    app.appendChild(od);
+  });
+
+  if(!moods.length)app.appendChild(h("div",{style:{textAlign:"center",padding:"32px 0",color:"#A09CAE",fontSize:"13px"}},"Noch keine Einträge diese Woche."));
+}
+
+function renderYear(app){
+  const aws=allWeeks();
+  [2025,2026].forEach(year=>{
+    const yw=aws.filter(w=>w.year===year);
+    app.appendChild(h("div",{className:"yr-title"},String(year)));
+    const months={};
+    yw.forEach(w=>{const m=w.mon.getMonth();if(!months[m])months[m]=[];months[m].push(w)});
+    Object.entries(months).forEach(([mi,weeks])=>{
+      const md=h("div",{className:"yr-month"});
+      md.appendChild(h("div",{className:"mlbl"},MONTHS[+mi]));
+      const ww=h("div",{className:"yr-weeks"});
+      weeks.forEach(w=>{
+        const col=weekMoodColor(w.key);
+        const cur=w.key===state.cw;
+        const has=!!state.data[w.key];
+        const btn=h("button",{
+          className:"yr-wk"+(cur?" cur":""),
+          style:{background:col||(has?"#F5F3EE":"#fff"),color:col?"#fff":"#8A8698",border:cur?"2px solid #2D2A3E":"1px solid #EFEDE8"},
+          onclick:()=>{state.cw=w.key;state.view="plan";state.sel=null;render()}
+        },String(w.week));
+        ww.appendChild(btn);
+      });
+      md.appendChild(ww);
+      app.appendChild(md);
+    });
+  });
+
+  // Legend
+  const lg=h("div",{className:"yr-legend"});
+  lg.appendChild(h("div",{className:"t"},"Farblegende"));
+  const items=h("div",{className:"items"});
+  [["#6B9E8A","richtig gut"],["#8BC5A7","gut"],["#E8D5A0","okay"],["#E8A87C","anstrengend"],["#D4807A","schwer"]].forEach(([c,l])=>{
+    const it=h("div",{className:"item"});
+    it.appendChild(h("div",{className:"dot",style:{background:c}}));
+    it.appendChild(h("span",null,l));
+    items.appendChild(it);
+  });
+  lg.appendChild(items);
+  app.appendChild(lg);
+}
+
+// Init
+render();
+
+// Service Worker
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+</script>
+</body>
+</html>
