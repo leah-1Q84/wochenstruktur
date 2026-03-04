@@ -150,7 +150,8 @@ const DAYS=[
 {key:"mi",label:"Mittwoch",subtitle:"Langer Arbeitstag",color:"#6B9E8A"},
 {key:"do",label:"Donnerstag",subtitle:"Familie & Sport",color:"#E8A87C"},
 {key:"fr",label:"Freitag",subtitle:"Sauna & Arbeit",color:"#D4A5C9"},
-{key:"we",label:"Wochenende",subtitle:"Dreizeit",color:"#A8C5DA"}
+{key:"sa",label:"Samstag",subtitle:"Dreizeit & Familie",color:"#A8C5DA"},
+{key:"so",label:"Sonntag",subtitle:"Erholung & Vorbereitung",color:"#94B8D0"}
 ];
 const MW=["schwer","zäh","okay","gut","richtig gut"];
 const CATS=[
@@ -190,10 +191,18 @@ fr:{blocks:[
 {id:"fr2",time:"10:30–16:00",text:"Arbeit im Cobl / Atelier",type:"work"},
 {id:"fr3",time:"Woche B",text:"Lang arbeiten bis 18:00+",type:"work"}
 ],hours:"~5,5 / 7,5 Std.",leit:"Freitag startet immer mit Sauna"},
-we:{blocks:[
-{id:"we1",time:"Victor-WE",text:"Familienzeit + Dreizeit einplanen",type:"family"},
-{id:"we2",time:"Freies WE",text:"Du + deine Kinder",type:"family"}
-],hours:"—",leit:"Dreizeit bewusst nutzen"}
+sa:{blocks:[
+{id:"sa1",time:"Morgens",text:"Ausschlafen / Hunderunde",type:"self"},
+{id:"sa2",time:"Vormittag",text:"Familienzeit / Dreizeit",type:"family"},
+{id:"sa3",time:"Nachmittag",text:"Quality Time mit Kindern",type:"family"},
+{id:"sa4",time:"Abend",text:"Gemeinsamer Abend",type:"family"}
+],hours:"~4 Std.",leit:"Dreizeit bewusst nutzen"},
+so:{blocks:[
+{id:"so1",time:"Morgens",text:"Ruhiger Start / Hunderunde",type:"self"},
+{id:"so2",time:"Vormittag",text:"Zeit für dich / Kinder",type:"family"},
+{id:"so3",time:"Nachmittag",text:"Woche vorbereiten / Meal Prep",type:"self"},
+{id:"so4",time:"Abend",text:"Ruhig ausklingen lassen",type:"self"}
+],hours:"~4 Std.",leit:"Energie tanken für die Woche"}
 };
 const TCC={work:{bg:"#F0EBF8",bd:"#C4B5DC",tx:"#5B4A7A"},family:{bg:"#FFF3EB",bd:"#E8C9A8",tx:"#8B6540"},self:{bg:"#EBF5F0",bd:"#A8D4BC",tx:"#3D7A5A"}};
 const MONTHS=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
@@ -295,7 +304,7 @@ function render(){
   // Header
   const hdr=h("div");
   hdr.appendChild(h("h1",{style:{fontSize:"22px",fontWeight:700}},"Wochenstruktur"));
-  hdr.appendChild(h("p",{style:{fontSize:"13px",color:"#8A8698",marginTop:"4px"}},`~32,5 Stunden · Gerüst, kein Gefängnis`));
+  hdr.appendChild(h("p",{style:{fontSize:"13px",color:"#8A8698",marginTop:"4px"}},`~40,5 Stunden · Gerüst, kein Gefängnis`));
   app.appendChild(hdr);
 
   // Week nav
@@ -348,7 +357,7 @@ function renderPlan(app){
     const card=h("div",{className:"card"+(open?" open":"")});
 
     // Header
-    const ch=h("div",{className:"ch",onclick:()=>{state.sel=open?null:day.key;render()}});
+    const ch=h("div",{className:"ch",onclick:()=>{state.sel=open?null:day.key;render();if(!open)setTimeout(()=>{card.scrollIntoView({behavior:'smooth',block:'start'})},50)}});
     const left=h("div",{style:{display:"flex",alignItems:"center",gap:"12px"}});
     const icon=h("div",{className:"dicon",style:{background:day.color+"18",color:day.color}},day.label.slice(0,2));
     if(pr.done>0&&!open){
