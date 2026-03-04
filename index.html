@@ -354,10 +354,10 @@ function renderPlan(app){
     const sch=SCH[day.key];
     const pr=prog(day.key);
 
-    const card=h("div",{className:"card"+(open?" open":"")});
+    const card=h("div",{className:"card"+(open?" open":""),id:"card-"+day.key});
 
     // Header
-    const ch=h("div",{className:"ch",onclick:()=>{state.sel=open?null:day.key;render();if(!open)setTimeout(()=>{card.scrollIntoView({behavior:'smooth',block:'start'})},50)}});
+    const ch=h("div",{className:"ch",onclick:()=>{const opening=!open;state.sel=opening?day.key:null;render();if(opening)setTimeout(()=>{const el=document.getElementById("card-"+day.key);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},50)}});
     const left=h("div",{style:{display:"flex",alignItems:"center",gap:"12px"}});
     const icon=h("div",{className:"dicon",style:{background:day.color+"18",color:day.color}},day.label.slice(0,2));
     if(pr.done>0&&!open){
